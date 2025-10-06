@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Hermas Management - Dashboard{% endblock %}
+
+{% block content %}
+      <h1 class="h-title">Overview</h1>
+      <div class="card-grid">
+        <div class="metric-card">
+          <p class="metric-title">Total Products</p>
+          <p class="metric-value">1,248</p>
+          <p class="metric-change">+3% vs last week</p>
+        </div>
+        <div class="metric-card">
+          <p class="metric-title">Active Orders</p>
+          <p class="metric-value">87</p>
+          <p class="metric-change">+12% vs last week</p>
+        </div>
+        <div class="metric-card">
+          <p class="metric-title">Low Stock</p>
+          <p class="metric-value">14</p>
+          <p class="metric-change metric-attn">Attention needed</p>
+        </div>
+        <div class="metric-card">
+          <p class="metric-title">Suppliers</p>
+          <p class="metric-value">36</p>
+          <p class="metric-change">Stable</p>
+        </div>
+      </div>
+
+      <section class="section">
+        <h2 class="section-title">Recent Activity</h2>
+        <div class="panel-lite">
+          <ul class="list-unstyled">
+            <li class="item">New product <strong>SKU-48391</strong> added to Electronics.</li>
+            <li class="item">Order <strong>#1045</strong> marked as shipped.</li>
+            <li class="item">Stock alert: <strong>Printer Cartridges</strong> below threshold.</li>
+            <li class="item">Supplier <strong>Hitech Co.</strong> updated contact details.</li>
+          </ul>
+        </div>
+      </section>
+{% endblock %}
+

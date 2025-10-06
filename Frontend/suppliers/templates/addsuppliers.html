@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Hermas Management - {% if supplier %}Edit Supplier{% else %}Add Supplier{% endif %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('suppliers.static', filename='suppliers.css', v='2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui/confirm.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui/toast.css') }}">
+{% endblock %}
+
+{% block content %}
+  <h1 class="h-title">{% if supplier %}Edit Supplier{% else %}Add Supplier{% endif %}</h1>
+  <p class="subtext">{% if supplier %}Update supplier details below.{% else %}Create a new supplier entry.{% endif %}</p>
+      <div class="panel">
+        <form method="post" action="{% if supplier %}{{ url_for('suppliers.edit_supplier', supplier_id=supplier.id) }}{% else %}{{ url_for('suppliers.add_supplier') }}{% endif %}">
+          {% if supplier %}<input type="hidden" name="supplier_id" value="{{ supplier.id }}" />{% endif %}
+          <div class="form-grid">
+            <div class="field">
+              <label>Name</label>
+              <input name="name" class="text-input" required type="text" value="{{ supplier.name if supplier }}" />
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select name="category" id="catSelect" class="select-input">
+                <option disabled {% if not supplier %}selected{% endif %} value="">Select category</option>
+                {% for c in categories %}<option value="{{ c }}" {% if supplier and supplier.category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+
+              </select>
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input name="phone" class="text-input" type="text" value="{{ supplier.phone if supplier }}" />
+            </div>
+            <div class="field full-span">
+              <label>Address</label>
+              <input name="address" class="text-input" type="text" value="{{ supplier.address if supplier }}" placeholder="e.g., 123 Main St, City" />
+            </div>
+          </div>
+          <div class="actions-bar">
+            <a href="{{ url_for('suppliers.home') }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if supplier %}Update Supplier{% else %}Save Supplier{% endif %}</button>
+          </div>
+        </form>
+      </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='ui/confirm.js') }}"></script>
+  <script src="{{ url_for('static', filename='ui/toast.js') }}"></script>
+  <script src="{{ url_for('suppliers.static', filename='addsuppliers.js', v='2') }}"></script>
+{% endblock %}

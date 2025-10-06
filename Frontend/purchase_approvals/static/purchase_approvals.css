@@ -1,0 +1,17 @@
+/* Approvals page tweaks (match Purchase Orders look) */
+.actions-col { text-align:center; white-space:nowrap; }
+
+#apprFormPanel { display:none; margin-top:1rem; }
+#apprFormPanel .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.6rem; }
+#apprFormPanel .actions-row { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:.6rem; }
+
+/* Modal for status approve/reject */
+.appr-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); backdrop-filter:blur(2px); z-index:200; align-items:center; justify-content:center; }
+.appr-overlay.open { display:flex; }
+.appr-card { background:#fff; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,0.2); padding:1rem 1.1rem 1rem; width:min(92vw, 380px); }
+.appr-title { margin:0 0 .6rem; font-size:1.05rem; color:#02424b; font-weight:600; }
+.appr-actions { display:flex; gap:.6rem; justify-content:flex-end; }
+.appr-close { position:absolute; right:8px; top:8px; background:none; border:none; font-size:1.2rem; cursor:pointer; color:#334155; }
+
+/* Hide Approvals bulk trigger in bulk-mode, show only the toolbar controls */
+.bulk-mode #poApprBulkDeleteBtn { display: none !important; }

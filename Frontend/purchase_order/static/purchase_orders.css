@@ -1,0 +1,72 @@
+/* Purchase Order tweaks — relies on global inventory.css and suppliers.css */
+
+/* Status badges consistent with app theme */
+.status-badge { display:inline-block; padding:.25rem .5rem; border-radius:999px; font-size:.65rem; font-weight:600; }
+.status-badge.status-approved,
+.status-badge.status-order-approved { background:rgba(16,185,129,.15); color:#065f46; }
+.status-badge.status-pending,
+.status-badge.status-order-pending { background:rgba(245,158,11,.15); color:#92400e; }
+.status-badge.status-rejected,
+.status-badge.status-order-rejected { background:rgba(239,68,68,.15); color:#7f1d1d; }
+.status-badge.status-draft { background:rgba(107,114,128,.15); color:#374151; }
+
+/* Equal width for all status pills */
+.data-table .status-col .status-badge { width: 100px; text-align: center; }
+
+/* Column sizing to mirror suppliers */
+.data-table .name-col { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:220px; }
+.actions-col { text-align:center; white-space:nowrap; min-width:56px; }
+/* Tighter Edit column (header + cells) */
+.data-table thead th.actions-col,
+.data-table td.actions-col {
+  width: 56px;
+  padding-left: .25rem;
+  padding-right: .25rem;
+  white-space: nowrap;
+}
+/* Status column centered between Qty and Edit, text left inside */
+.data-table .status-col { text-align:center; }
+.data-table .status-col .status-wrap { display:inline-block; text-align:center; }
+.data-table .serial-col { text-align:center; }
+.data-table thead th:first-child { text-align:center; }
+/* User cell styling: bold black name, italic alias */
+.data-table .user-col .user-cell { line-height: 1.15; }
+.data-table .user-col .name { font-weight:700; color:#000; }
+.data-table .user-col .alias { font-style:italic; color:#475569; font-size:.72rem; margin-top:2px; }
+/* Tighter S.No column (header + cells) */
+.data-table thead th:first-child,
+.data-table td.serial-col {
+  width: 56px;
+  min-width: 56px;
+  max-width: 56px;
+  padding-left: .25rem;
+  padding-right: .25rem;
+}
+/* PO form panel minor tweaks */
+#poFormPanel .form-title { font-weight:600; color:#02424b; margin:0; font-size:1.1rem; }
+/* Responsive overrides removed per request */
+
+/* Bulk mode visibility on PO page: hide primary buttons, show toolbar */
+.bulk-mode #newPoBtn,
+.bulk-mode #poBulkDeleteBtn { display: none !important; }
+
+/* Custom select dropdown (Metric) that always opens below */
+.select-wrap { position: relative; }
+.select-toggle { width: 100%; display: inline-flex; align-items: center; justify-content: space-between; }
+.select-menu { position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; background:#fff; border:1px solid #b6d8dd; border-radius:8px; box-shadow:0 8px 18px rgba(0,0,0,0.12); z-index: 50; display:none; max-height: 150px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.select-menu.open { display:block; }
+.select-item { display:block; width:100%; text-align:left; background:#fff; border:0; padding:.35rem .6rem; cursor:pointer; font-family:'Poppins',sans-serif; font-size:.8rem; line-height:1.15; }
+.select-item:hover,.select-item.selected { background:#eef6f7; }
+
+/* Placeholder appearance for custom select */
+.select-toggle.is-placeholder { opacity:.8; }
+
+/* --- PO Form Panel structure (moved from inline styles) --- */
+#poFormPanel { display:none; margin-top:1rem; }
+#poFormPanel .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.6rem; }
+#poFormPanel .actions-row { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:.6rem; }
+
+/* Match Add Supplier reveal animation */
+#poFormPanel { transform-origin: top; will-change: opacity, transform; }
+#poFormPanel.reveal { animation: fadeSlideDown .24s ease-out; }
+@keyframes fadeSlideDown { from { opacity:.01; transform: translateY(-8px);} to { opacity:1; transform: translateY(0);} }

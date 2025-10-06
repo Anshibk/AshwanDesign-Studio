@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Hermas Management - Purchase Order Approvals{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('suppliers.static', filename='suppliers.css', v='2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui/confirm.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui/toast.css') }}">
+  <link rel="stylesheet" href="{{ url_for('purchase_order.static', filename='purchase_orders.css', v='2') }}">
+  <link rel="stylesheet" href="{{ url_for('purchase_approvals.static', filename='purchase_approvals.css', v='1') }}">
+  <style>
+    /* Page-specific zoom (Chrome/Edge); match Suppliers/PO */
+    @supports (zoom: 1) { .content-wrapper { zoom: 1.25; } }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <h1 class="h-title">Purchase Order Approvals</h1>
+  <p class="subtext">Review and approve or reject submitted purchase orders.</p>
+
+  <div class="filter-bar">
+    <input id="poFilter" class="filter-input" type="text" placeholder="Filter purchase orders..." />
+    <button id="poApprBulkDeleteBtn" class="btn btn-danger">Bulk Delete</button>
+    <div id="poApprBulkToolbar" class="bulk-toolbar" aria-hidden="true">
+      <button id="poApprBulkConfirmBtn" class="btn btn-danger">Delete Selected (0)</button>
+      <button id="poApprBulkCancelBtn" class="btn btn-secondary">Cancel</button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>PO #</th>
+          <th class="user-col">User</th>
+          <th class="supplier-col">Supplier</th>
+          <th>Date</th>
+          <th class="name-col">Item</th>
+          <th>Qty</th>
+          <th class="status-col">Approval</th>
+          <th class="actions-col"><span class="edit-label">Edit</span></th>
+        </tr>
+      </thead>
+      <tbody id="poApprTableBody">
+        {% for po in purchase_orders %}
+{% set alias_map = {'Ashwan':'Developer','Rahul':'Production','Shamil':'Store Keeper'} %}
+{% set uname = (po.user.name if po.user else 'Shamil') %}
+        {% set ualias = alias_map.get(uname, (po.user.role if po.user and po.user.role else '')) %}
+        <tr data-po='{{ {
+            "id": po.id,
+            "date": po.date,
+            "created_at": po.created_at,
+            "item": po.item,
+            "qty": po.qty,
+            "metric": po.metric,
+            "status": po.status,
+            "user": uname,
+            "supplier_id": po.supplier.id if po.supplier else None,
+            "supplier_name": po.supplier.name if po.supplier else ''
+          } | tojson }}'>
+          <td>{{ po.id }}</td>
+          <td class="user-col">
+            <div class="user-cell">
+              <div class="name">{{ uname }}</div>
+              <div class="alias">{{ ualias }}</div>
+            </div>
+          </td>
+          <td class="supplier-col">{{ po.supplier.name|default('-', true) }}</td>
+          <td><span class="date-cell" data-datetime="{{ po.created_at }}">{{ po.date }}</span></td>
+          <td class="name-col">{{ po.item }}</td>
+          <td>{{ po.qty }} {{ po.metric|default('', true) }}</td>
+          <td class="status-col"><div class="status-wrap"><span class="status-badge status-{{ po.status.lower().replace(' ', '-') }} appr-status-pill">{{ po.status }}</span></div></td>
+          <td class="actions-col">
+            <button type="button" class="row-edit-btn btn btn-primary btn-icon" title="Edit"><i class="fas fa-pencil-alt"></i></button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Inline Edit Panel for Approvals (Qty + Status) -->
+  <div id="apprFormPanel" class="panel" style="display:none; margin-top:1rem;">
+    <div class="modal-header">
+      <h2 class="form-title">Edit Approval</h2>
+      <button id="closeApprFormBtn" class="btn btn-icon" aria-label="Close">&times;</button>
+    </div>
+    <form id="apprForm" class="form-grid" novalidate>
+      <div class="field full-span">
+        <label for="apprItem">Item</label>
+        <input id="apprItem" type="text" class="text-input" disabled />
+      </div>
+      <div class="field">
+        <label for="apprQty">Qty</label>
+        <input id="apprQty" name="qty" type="number" min="1" step="1" class="text-input" placeholder="0" required />
+      </div>
+      <div class="field">
+        <label for="apprMetric">Metric</label>
+        <select id="apprMetric" name="metric" class="select-input" required>
+          <option value="" disabled selected>Select metric</option>
+          <option value="kg">kg (Kilogram)</option>
+          <option value="gm">gm (Gram)</option>
+          <option value="ltr">ltr (Litre)</option>
+          <option value="ml">ml (Milli Liter)</option>
+          <option value="nos">Nos (Number)</option>
+          <option value="pcs">Pcs (Piece)</option>
+          <option value="btl">Btl (Bottle)</option>
+          <option value="strip">Strip</option>
+          <option value="box">Box</option>
+          <option value="tin">Tin</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="apprSupplier">Supplier</label>
+        <select id="apprSupplier" name="supplier_id" class="select-input">
+          <option value="" selected>Unassigned</option>
+          {% for supplier in suppliers %}
+            <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="apprStatus">Status</label>
+        <select id="apprStatus" name="status" class="select-input" required>
+          <option value="Order Approved">Order Approved</option>
+          <option value="Order Rejected">Order Rejected</option>
+        </select>
+      </div>
+      <div class="actions-row" style="grid-column:1 / -1; display:flex; justify-content:flex-end; gap:.6rem;">
+        <button type="button" id="cancelApprFormBtn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="saveApprBtn" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <script id="po-data" type="application/json">{{ purchase_orders|tojson }}</script>
+  <script id="po-suppliers" type="application/json">{{ suppliers|tojson }}</script>
+  <script id="current-user" type="application/json">{{ user_name|tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='ui/confirm.js') }}"></script>
+  <script src="{{ url_for('static', filename='ui/toast.js') }}"></script>
+  <script src="{{ url_for('purchase_approvals.static', filename='purchase_approvals.js', v='1') }}"></script>
+{% endblock %}
